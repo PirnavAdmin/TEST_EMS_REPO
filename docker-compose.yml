@@ -54,7 +54,7 @@ services:
 
         # Browser code should use the public HRMS domain for API calls.
 
-        VITE_API_ORIGIN: ${VITE_API_ORIGIN:-https://hrms.pirnav.com}
+        VITE_API_ORIGIN: ${VITE_API_ORIGIN:-https://test.hrms.pirnav.com}
 
     image: ems-pirnav-frontend:${IMAGE_TAG:-latest}
 

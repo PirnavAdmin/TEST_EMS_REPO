@@ -476,8 +476,8 @@ namespace EmployeeManagementSystem.Services
     Your account is created in Pirnav Company.<br><br>
  
     Login Link:
-<a href='https://hrms.pirnav.com'>
-https://hrms.pirnav.com
+<a href='https://test.hrms.pirnav.com'>
+https://test.hrms.pirnav.com
 </a><br><br>
  
     Newly User Verify your account by using Register and Login.

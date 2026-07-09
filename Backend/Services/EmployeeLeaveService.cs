@@ -187,7 +187,7 @@ public class EmployeeLeaveService : IEmployeeLeaveService
 
 };
 
-        string baseUrl = "https://hrms.pirnav.com";
+        string baseUrl = "https://test.hrms.pirnav.com";
 
         foreach (var approver in approvers)
 
@@ -234,7 +234,7 @@ We kindly request you to review the leave application and provide your approval/
 NOTE: Please log in to the EMS application using the link below:
 </p>
 <p>
-<a href='https://hrms.pirnav.com/login' target='_blank'>
+<a href='https://test.hrms.pirnav.com/login' target='_blank'>
 
 EMS Login Portal
 </a>
@@ -243,7 +243,7 @@ EMS Login Portal
 
 Or copy and paste the URL into your browser:
 <br/>
-<b>https://hrms.pirnav.com/login</b>
+<b>https://test.hrms.pirnav.com/login</b>
 </p>
 <p>
 
@@ -1376,7 +1376,7 @@ Employee Management System
         "hr@pirnav.com"
     };
 
-        string baseUrl = "https://hrms.pirnav.com";
+        string baseUrl = "https://test.hrms.pirnav.com";
 
         //==========================================================
         // Internal Mail
@@ -1425,7 +1425,7 @@ Please login using the below link.
 </p>
 
 <p>
-<a href='https://hrms.pirnav.com/login'>
+<a href='https://test.hrms.pirnav.com/login'>
 EMS Login Portal
 </a>
 </p>
@@ -1435,7 +1435,7 @@ Or copy below URL:
 
 <br/>
 
-<b>https://hrms.pirnav.com/login</b>
+<b>https://test.hrms.pirnav.com/login</b>
 </p>
 
 <p>
