@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EmployeeManagementSystem.Models
 {
-    [Table("Tickets")]
+    [Table("tickets")]
     public class Ticket
     {
         [Key]
