@@ -192,6 +192,20 @@ namespace EmployeeManagementSystem.Data
 
             modelBuilder.Entity<OfferLetter>().ToTable("offerletters");
 
+            modelBuilder.Entity<Ticket>().ToTable("tickets");
+
+            modelBuilder.Entity<TicketTimer>().ToTable("tickettimer");
+            
+            modelBuilder.Entity<TicketHistory>().ToTable("tickethistory");
+            
+            modelBuilder.Entity<TicketWorkLog>().ToTable("ticketworklogs");
+ 
+            modelBuilder.Entity<SchedulerLog>().ToTable("schedulerlog");
+            
+            modelBuilder.Entity<SchedulerSetting>().ToTable("schedulersettings");
+ 
+            modelBuilder.Entity<ProjectTeamMember>().ToTable("projectteammembers");
+
             modelBuilder.Entity<PaySlip>().ToTable("payslips");
 
             modelBuilder.Entity<UserNotification>().ToTable("usernotifications");
