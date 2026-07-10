@@ -82,6 +82,25 @@ namespace EmployeeManagementSystem.Services
 
         }
 
+        private string FormatAttendanceHours(Attendance? attendance)
+        {
+            if (attendance?.Check_In == null)
+            {
+                return "0h 0m";
+            }
+
+            if (attendance.Check_Out != null)
+            {
+                return FormatHours(Math.Max(0, attendance.WorkingMinutes));
+            }
+
+            var activeMinutes = Math.Min(
+                (int)(DateTime.UtcNow - attendance.Check_In.Value).TotalMinutes,
+                720);
+
+            return FormatHours(Math.Max(0, activeMinutes - attendance.TotalBreakMinutes));
+        }
+
 
 
         private async Task<Employee?> GetEmployee(ClaimsPrincipal user)
@@ -268,6 +287,10 @@ namespace EmployeeManagementSystem.Services
             if (att == null)
 
                 return new BadRequestObjectResult("Check-in not found");
+
+            if (att.Check_In == null)
+
+                return new BadRequestObjectResult("Check-in time is missing for today's attendance");
 
 
 
@@ -568,21 +591,7 @@ namespace EmployeeManagementSystem.Services
 
                 : null,
 
-                    Hours = FormatHours(
-    att == null
-        ? 0
-        : att.Check_In == null
-            ? 0
-            : att.Check_Out == null
-                ? Math.Max(
-                    0,
-                    Math.Min(
-                        (int)(DateTime.UtcNow - att.Check_In.Value).TotalMinutes,
-                        720
-                    ) - att.TotalBreakMinutes
-                  )
-                : att.WorkingMinutes
-)
+                    Hours = FormatAttendanceHours(att)
 
                 });
 
@@ -886,17 +895,7 @@ namespace EmployeeManagementSystem.Services
                     Status = status,
                     CheckIn = checkIn?.ToString("hh:mm tt"),
                     CheckOut = checkOut?.ToString("hh:mm tt"),
-                    Hours = att != null
-    ? FormatHours(
-        att.Check_Out != null
-            ? att.WorkingMinutes
-            : Math.Max(
-                0,
-                Math.Min(
-                    (int)(DateTime.UtcNow - att.Check_In.Value).TotalMinutes,
-                    720
-                ) - att.TotalBreakMinutes))
-    : "0h 0m"
+                    Hours = FormatAttendanceHours(att)
                 });
             }
 
@@ -1002,20 +1001,7 @@ namespace EmployeeManagementSystem.Services
 
                     CheckIn = checkIn?.ToString("hh:mm tt"),
                     CheckOut = checkOut?.ToString("hh:mm tt"),
-                    Hours = att != null
-    ? FormatHours(
-        att.Check_Out != null
-            ? att.WorkingMinutes
-            : Math.Max(
-                0,
-               Math.Min(
-    (int)(DateTime.UtcNow - att.Check_In.Value).TotalMinutes,
-    720
-)
-                  - att.TotalBreakMinutes
-              )
-      )
-    : "0h 0m"
+                    Hours = FormatAttendanceHours(att)
 
                 });
 
@@ -3330,18 +3316,7 @@ namespace EmployeeManagementSystem.Services
                     Day = date.ToString("ddd"),
                     Date = date,
                     Status = status,
-                    WorkingHours = att == null
-    ? "0h 0m"
-    : FormatHours(
-        att.Check_Out != null
-            ? att.WorkingMinutes
-            : Math.Max(
-                0,
-                Math.Min(
-                    (int)(ConvertToIST(DateTime.UtcNow) - ConvertToIST(att.Check_In!.Value)).TotalMinutes,
-                    720
-                ) - att.TotalBreakMinutes
-            ))
+                    WorkingHours = FormatAttendanceHours(att)
                 });
             }
 
