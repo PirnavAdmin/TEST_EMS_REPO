@@ -6,6 +6,7 @@ using EmployeeManagementSystem.Interfaces;
 using EmployeeManagementSystem.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OpenXmlPowerTools;
 using System.IO;
 using System.Security.Claims;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -82,25 +83,6 @@ namespace EmployeeManagementSystem.Services
 
         }
 
-        private string FormatAttendanceHours(Attendance? attendance)
-        {
-            if (attendance?.Check_In == null)
-            {
-                return "0h 0m";
-            }
-
-            if (attendance.Check_Out != null)
-            {
-                return FormatHours(Math.Max(0, attendance.WorkingMinutes));
-            }
-
-            var activeMinutes = Math.Min(
-                (int)(DateTime.UtcNow - attendance.Check_In.Value).TotalMinutes,
-                720);
-
-            return FormatHours(Math.Max(0, activeMinutes - attendance.TotalBreakMinutes));
-        }
-
 
 
         private async Task<Employee?> GetEmployee(ClaimsPrincipal user)
@@ -111,6 +93,18 @@ namespace EmployeeManagementSystem.Services
 
             return await _context.Employees.FirstOrDefaultAsync(e => e.Email == email);
 
+        }
+
+        private AttendanceSettings GetAttendanceSettings()
+        {
+            var settings = _context.AttendanceSettings
+                .AsNoTracking()
+                .FirstOrDefault();
+
+            if (settings == null)
+                throw new Exception("Attendance Settings not configured.");
+
+            return settings;
         }
 
         //---------------------------------------
@@ -152,14 +146,12 @@ namespace EmployeeManagementSystem.Services
             var now = DateTime.UtcNow;
             var ist = ConvertToIST(now);
 
+            var settings = GetAttendanceSettings();
 
-
-            var checkInStartTime = new TimeSpan(8, 55, 0);
-
-            if (ist.TimeOfDay < checkInStartTime)
+            if (ist.TimeOfDay < settings.CheckInStartTime)
             {
                 return new BadRequestObjectResult(
-                    "Check-in is allowed only after 08:55 AM");
+                    $"Check-in is allowed only after {settings.CheckInStartTime}");
             }
 
             string status = "Present";
@@ -169,7 +161,7 @@ namespace EmployeeManagementSystem.Services
             {
                 status = "LOP";
             }
-            else if (ist.TimeOfDay > new TimeSpan(9, 15, 0))
+            else if (ist.TimeOfDay > settings.LateAfterTime)
             {
                 var lateCount = await _context.Attendance
                     .CountAsync(a =>
@@ -288,10 +280,6 @@ namespace EmployeeManagementSystem.Services
 
                 return new BadRequestObjectResult("Check-in not found");
 
-            if (att.Check_In == null)
-
-                return new BadRequestObjectResult("Check-in time is missing for today's attendance");
-
 
 
 
@@ -300,28 +288,30 @@ namespace EmployeeManagementSystem.Services
 
             att.Check_Out = now;
 
-            var totalMinutes =
-     (int)(now - att.Check_In.Value).TotalMinutes;
+            var settings = GetAttendanceSettings();
 
-            att.WorkingMinutes =
-                totalMinutes - att.TotalBreakMinutes;
+            var minutes = (int)(now - att.Check_In.Value).TotalMinutes;
 
-            var hours = att.WorkingMinutes / 60.0;
+            att.WorkingMinutes = minutes;
 
-            if (hours >= 3 && hours < 4)
-                att.Status = "Half Day";
-            else if (hours >= 4)
+            var hours = minutes / 60.0;
+
+            // Half Day = HalfDayHours - 1  (e.g. if HalfDayHours = 4, Half Day starts at 3)
+            if (hours >= settings.HalfDayHours - 1 &&
+                hours < settings.HalfDayHours)
             {
-                if (att.Status != "Late" &&
-                    att.Status != "LOP" &&
-                    att.Status != "Half Day")
-                {
+                att.Status = "Half Day";
+            }
+            else if (hours >= settings.HalfDayHours)
+            {
+                if (att.Status != "Late")
                     att.Status = "Present";
-                }
-
             }
             else
+            {
                 att.Status = "Absent";
+            }
+
             // Store checkout location
             att.CheckOutLatitude = dto.Latitude;
             att.CheckOutLongitude = dto.Longitude;
@@ -591,7 +581,21 @@ namespace EmployeeManagementSystem.Services
 
                 : null,
 
-                    Hours = FormatAttendanceHours(att)
+                    Hours = FormatHours(
+    att == null
+        ? 0
+        : att.Check_In == null
+            ? 0
+            : att.Check_Out == null
+                ? Math.Max(
+                    0,
+                    Math.Min(
+                        (int)(DateTime.UtcNow - att.Check_In.Value).TotalMinutes,
+                        720
+                    ) - att.TotalBreakMinutes
+                  )
+                : att.WorkingMinutes
+)
 
                 });
 
@@ -895,7 +899,17 @@ namespace EmployeeManagementSystem.Services
                     Status = status,
                     CheckIn = checkIn?.ToString("hh:mm tt"),
                     CheckOut = checkOut?.ToString("hh:mm tt"),
-                    Hours = FormatAttendanceHours(att)
+                    Hours = att != null
+    ? FormatHours(
+        att.Check_Out != null
+            ? att.WorkingMinutes
+            : Math.Max(
+                0,
+                Math.Min(
+                    (int)(DateTime.UtcNow - att.Check_In.Value).TotalMinutes,
+                    720
+                ) - att.TotalBreakMinutes))
+    : "0h 0m"
                 });
             }
 
@@ -1001,7 +1015,20 @@ namespace EmployeeManagementSystem.Services
 
                     CheckIn = checkIn?.ToString("hh:mm tt"),
                     CheckOut = checkOut?.ToString("hh:mm tt"),
-                    Hours = FormatAttendanceHours(att)
+                    Hours = att != null
+    ? FormatHours(
+        att.Check_Out != null
+            ? att.WorkingMinutes
+            : Math.Max(
+                0,
+               Math.Min(
+    (int)(DateTime.UtcNow - att.Check_In.Value).TotalMinutes,
+    720
+)
+                  - att.TotalBreakMinutes
+              )
+      )
+    : "0h 0m"
 
                 });
 
@@ -1117,7 +1144,7 @@ namespace EmployeeManagementSystem.Services
                     {
                         Day = date.Day,
                         Date = date.ToString("dd MMM yyyy"),
-                        Status = "On Leave",
+                        Status = "L",
                         LeaveType = leave.LeaveType, // ✅ ADD THIS
                         CheckIn = (string?)null,
                         CheckOut = (string?)null,
@@ -1266,7 +1293,7 @@ namespace EmployeeManagementSystem.Services
                     {
                         Day = date.Day,
                         Date = date.ToString("dd MMM yyyy"),
-                        Status = "On Leave",
+                        Status = "L",
                         LeaveType = leave.LeaveType, // ✅ ADD THIS
                         CheckIn = (string?)null,
                         CheckOut = (string?)null,
@@ -1333,7 +1360,9 @@ namespace EmployeeManagementSystem.Services
             {
                 var istCheckIn = ConvertToIST(record.Check_In.Value);
 
-                if (istCheckIn.TimeOfDay > new TimeSpan(9, 15, 0))
+                var settings = GetAttendanceSettings();
+
+                if (istCheckIn.TimeOfDay > settings.LateAfterTime)
                 {
                     record.Status = "LMC";
                 }
@@ -1442,10 +1471,10 @@ namespace EmployeeManagementSystem.Services
 
                 // ✅ LEAVE
                 var leave = await _context.EmployeeLeaves
-      .FirstOrDefaultAsync(l => l.EmployeeId == employeeId &&
-                                l.Status.StartsWith("Approved") &&
-                                date >= l.FromDate &&
-                                date <= l.ToDate);
+                    .FirstOrDefaultAsync(l => l.EmployeeId == employeeId &&
+                                             l.Status == "Approved" &&
+                                             date >= l.FromDate &&
+                                             date <= l.ToDate);
 
                 if (leave != null)
                 {
@@ -1453,7 +1482,7 @@ namespace EmployeeManagementSystem.Services
                     {
                         Day = i,
                         Date = date.ToString("dd MMM yyyy"),
-                        Status = "On Leave",
+                        Status = "L",
                         HolidayName = (string?)null,
                         LeaveType = leave.LeaveType,
                         CheckIn = (string?)null,
@@ -1640,11 +1669,14 @@ namespace EmployeeManagementSystem.Services
 
                 var hours = minutes / 60.0;
 
-                if (hours >= 3 && hours < 4)
+                var settings = GetAttendanceSettings();
+
+                if (hours >= settings.HalfDayHours - 1 &&
+                    hours < settings.HalfDayHours)
                 {
                     attendance.Status = "Half Day";
                 }
-                else if (hours >= 4)
+                else if (hours >= settings.HalfDayHours)
                 {
                     if (attendance.Status != "Late")
                         attendance.Status = "Present";
@@ -2670,12 +2702,16 @@ namespace EmployeeManagementSystem.Services
                 .Where(x => x.Attendance == null)
                 .ToList();
 
+            var settings = GetAttendanceSettings();
+
+
             var lateEmployees = reportData
                 .Where(x =>
                     x.Attendance?.Check_In != null &&
                     ConvertToIST(x.Attendance.Check_In.Value)
-                        .TimeOfDay > new TimeSpan(9, 15, 0))
+                        .TimeOfDay > settings.LateAfterTime)
                 .ToList();
+
             var lopEmployees = reportData
     .Where(x =>
         x.Attendance != null &&
@@ -3316,7 +3352,18 @@ namespace EmployeeManagementSystem.Services
                     Day = date.ToString("ddd"),
                     Date = date,
                     Status = status,
-                    WorkingHours = FormatAttendanceHours(att)
+                    WorkingHours = att == null
+    ? "0h 0m"
+    : FormatHours(
+        att.Check_Out != null
+            ? att.WorkingMinutes
+            : Math.Max(
+                0,
+                Math.Min(
+                    (int)(ConvertToIST(DateTime.UtcNow) - ConvertToIST(att.Check_In!.Value)).TotalMinutes,
+                    720
+                ) - att.TotalBreakMinutes
+            ))
                 });
             }
 
