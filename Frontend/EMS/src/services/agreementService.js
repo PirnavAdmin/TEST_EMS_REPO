@@ -97,6 +97,7 @@ const requestAgreementBlob = async ({
       candidate,
       path,
     });
+    console.log("Request URL:", path);
 
     try {
       const response = await api.get(path, {
@@ -225,7 +226,7 @@ export const viewSignedAgreement = (agreementOrId) =>
       "agreementCode",
       "id",
     ],
-    buildPath: (candidate) => API_ENDPOINTS.agreements.viewAgreement(candidate),
+    buildPath: (candidate) => API_ENDPOINTS.agreements.viewSigned(candidate),
   });
 
 export const downloadSignedAgreement = (agreementOrId) =>

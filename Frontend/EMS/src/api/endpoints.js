@@ -219,8 +219,8 @@ AGREEMENTS: {
     ADMIN_STATUS: "/Agreement/GetAllAgreements",
     MY_AGREEMENTS: "/Agreement/myagreements",
     VIEW_AGREEMENT: (id) => `/Agreement/view/${id}`,
-    VIEW_SIGNED: (id) => `/Agreement/view/${id}`,
-    DOWNLOAD_SIGNED: (id) => `/Agreement/view/${id}`,
+    VIEW_SIGNED: (id) => `/Agreement/ViewSigned/${id}`,
+    DOWNLOAD_SIGNED: (id) => `/Agreement/DownloadSigned/${id}`,
     PENDING: (employeeId) => `/Agreement/Pending/${employeeId}`,
     SIGNED: (employeeId) => `/Agreement/Signed/${employeeId}`,
     DOWNLOAD: (id) => `/Agreement/download/${id}`,
@@ -653,4 +653,3 @@ export const buildServerUrl = (path) =>
 
     return `${SERVER_URL}/${normalizePath(rawPath)}`;
   })();
- 

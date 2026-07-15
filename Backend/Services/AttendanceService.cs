@@ -285,8 +285,21 @@ namespace EmployeeManagementSystem.Services
 
 
             var now = DateTime.UtcNow;
+            // Restrict checkout after 6:15 PM IST
+            var istNow = ConvertToIST(DateTime.UtcNow);
+
+            var cutoffTime = istNow.Date.AddHours(18).AddMinutes(15); // 6:15 PM
+
+            if (istNow > cutoffTime)
+            {
+                return new BadRequestObjectResult(new
+                {
+                    Message = "Checkout is allowed only until 6:15 PM."
+                });
+            }
 
             att.Check_Out = now;
+
 
             var settings = GetAttendanceSettings();
 

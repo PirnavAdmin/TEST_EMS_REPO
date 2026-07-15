@@ -1342,17 +1342,22 @@ function Documents({
             normalizedAgreement.employeeAgreementId ||
             normalizedAgreement.agreementCode ||
             "";
-        console.log("Agreement Object", normalizedAgreement);
+        const requestUrl = API_ENDPOINTS.agreements.viewSigned(
+            normalizedAgreement.signedEmployeeAgreementId ||
+            normalizedAgreement.employeeAgreementId ||
+            normalizedAgreement.agreementId ||
+            normalizedAgreement.agreementCode ||
+            normalizedAgreement.id ||
+            ""
+        );
 
-        console.log("[Agreement] View Signed request", {
-            agreementId: normalizedAgreement.agreementId,
-            employeeAgreementId: normalizedAgreement.employeeAgreementId,
-            pendingEmployeeAgreementId:
-                normalizedAgreement.pendingEmployeeAgreementId,
-            signedEmployeeAgreementId:
-                normalizedAgreement.signedEmployeeAgreementId,
-            agreementCode: normalizedAgreement.agreementCode,
-        });
+        console.log("Agreement:", normalizedAgreement);
+        console.log("AgreementId:", normalizedAgreement.agreementId);
+        console.log(
+            "SignedAgreementId:",
+            normalizedAgreement.signedEmployeeAgreementId
+        );
+        console.log("Request URL:", requestUrl);
 
         if (!previewKey) {
             toast.error("Agreement ID missing");
@@ -1490,13 +1495,39 @@ function Documents({
             setSigningAgreement(true);
             setApiError("");
 
-            await signAgreement({
+            const response = await signAgreement({
                 employeeId: employeeIdForSignature,
                 agreementCode: agreement.agreementCode,
                 signatureName: signatureName.trim(),
                 signedLocation: signedLocation.trim(),
                 signatureImage,
             });
+
+            const responseData = response?.data ?? {};
+            console.log(
+                "Generated PDF Path:",
+                responseData.generatedPdfPath ||
+                responseData.GeneratedPdfPath ||
+                responseData.generatedPdf ||
+                responseData.GeneratedPdf ||
+                ""
+            );
+            console.log(
+                "Signed Agreement Id:",
+                responseData.signedAgreementId ||
+                responseData.SignedAgreementId ||
+                responseData.signedEmployeeAgreementId ||
+                responseData.SignedEmployeeAgreementId ||
+                ""
+            );
+            console.log(
+                "Agreement Id:",
+                agreement.agreementId ||
+                agreement.AgreementId ||
+                agreement.id ||
+                agreement.Id ||
+                ""
+            );
 
             if (!isMountedRef.current) {
                 return;
