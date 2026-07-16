@@ -10,7 +10,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
-using static System.Net.Mime.MediaTypeNames;
 using IOPath = System.IO.Path;
 using PdfImage = iText.Layout.Element.Image;
 using PdfRectangle = iText.Kernel.Geom.Rectangle;
