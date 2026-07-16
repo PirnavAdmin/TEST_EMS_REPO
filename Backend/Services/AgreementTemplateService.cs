@@ -1,19 +1,18 @@
-﻿using DocumentFormat.OpenXml;
+﻿using EmployeeManagementSystem.Interfaces;
+using EmployeeManagementSystem.Models;
+
+using System.Diagnostics;
+
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
-using EmployeeManagementSystem.Interfaces;
-using EmployeeManagementSystem.Models;
+
 using iText.IO.Image;
 using iText.Kernel.Pdf;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Threading.Tasks;
-using static System.Net.Mime.MediaTypeNames;
+
 using IOPath = System.IO.Path;
-using PdfImage = iText.Layout.Element.Image;
 using PdfRectangle = iText.Kernel.Geom.Rectangle;
+using PdfImage = iText.Layout.Element.Image;
 
 namespace EmployeeManagementSystem.Services
 {
@@ -570,7 +569,7 @@ namespace EmployeeManagementSystem.Services
                     $"LibreOffice finished but PDF was not found.\n" + $"Expected : {pdfPath}\n" + $"Output   : {output}\n" + $"Error    : {error}\n" + $"Files in Output Folder:\n" + string.Join("\n", files));
             }
 
-            return pdfPath;
+                return pdfPath;
         }
 
         public async Task<string> ConvertAgreementToPdfAsync(

@@ -7229,6 +7229,10 @@
             "type": "integer",
             "format": "int32"
           },
+          "deductionLabel": {
+            "type": "string",
+            "nullable": true
+          },
           "otherDeductions": {
             "type": "number",
             "format": "double"

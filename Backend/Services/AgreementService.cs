@@ -574,12 +574,35 @@ namespace EmployeeManagementSystem.Services
                 .TrimStart('/', '\\');
 
             var originalPath = Path.Combine(
-                _environment.WebRootPath,
-                relativePath);
-
+     _environment.WebRootPath,
+     relativePath);
             if (!File.Exists(originalPath))
             {
-                return null;
+                var agreementFolder = Path.Combine(
+                    _environment.WebRootPath,
+                    "Agreements");
+
+                var originalFileName = agreement.AgreementMaster.FileName;
+
+                if (!string.IsNullOrWhiteSpace(originalFileName))
+                {
+                    var fallbackPath = Path.Combine(
+                        agreementFolder,
+                        originalFileName);
+
+                    if (File.Exists(fallbackPath))
+                    {
+                        originalPath = fallbackPath;
+                    }
+                    else
+                    {
+                        return null;
+                    }
+                }
+                else
+                {
+                    return null;
+                }
             }
 
             var pdfPath =

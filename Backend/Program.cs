@@ -109,9 +109,11 @@ var allowedCorsOrigins = configuredCorsOrigins is { Length: > 0 }
     ? configuredCorsOrigins
     : new[]
     {
+        "https://hrms.pirnav.com",
         "http://localhost:3000",
         "http://localhost:4200",
         "http://localhost:5173",
+         "http://localhost:5174",
         "https://test.hrms.pirnav.com",
          "https://www.test.hrms.pirnav.com"
     };
