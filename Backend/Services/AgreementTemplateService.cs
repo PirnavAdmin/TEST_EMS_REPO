@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
+using static System.Net.Mime.MediaTypeNames;
 using IOPath = System.IO.Path;
 using PdfImage = iText.Layout.Element.Image;
 using PdfRectangle = iText.Kernel.Geom.Rectangle;
@@ -563,9 +564,10 @@ namespace EmployeeManagementSystem.Services
 
             if (!File.Exists(pdfPath))
             {
-                throw new FileNotFoundException(
-                    "PDF conversion failed. " +
-                    $"Expected file: {pdfPath}");
+                var files = Directory.GetFiles(outputFolder);
+
+                throw new Exception(
+                    $"LibreOffice finished but PDF was not found.\n" + $"Expected : {pdfPath}\n" + $"Output   : {output}\n" + $"Error    : {error}\n" + $"Files in Output Folder:\n" + string.Join("\n", files));
             }
 
             return pdfPath;
