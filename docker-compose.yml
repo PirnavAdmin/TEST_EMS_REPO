@@ -1,49 +1,63 @@
 services:
-
+ 
   backend:
-
+ 
     build:
 
       context: ./Backend
 
       dockerfile: Dockerfile
-
+ 
     image: ems-pirnav-backend:${IMAGE_TAG:-latest}
-
+ 
     restart: unless-stopped
-
+ 
     env_file:
 
       - ./.env
-
+ 
     environment:
 
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
 
       ASPNETCORE_URLS: http://+:8080
 
+      LIBREOFFICE_PATH: /usr/bin/soffice
+ 
     extra_hosts:
 
       - "host.docker.internal:host-gateway"
-
+ 
     ports:
 
       - "${BACKEND_PORT:-5007}:8080"
-
+ 
     volumes:
 
-      - backend_generated_letters:/app/GeneratedLetters
+      # Templates (Read Only)
 
-      - backend_generated_payslips:/app/GeneratedPayslips
+      - ./Backend/Templates:/app/Templates:ro
+ 
+      # Persistent Storage
 
-      - backend_wwwroot_generated_payslips:/app/wwwroot/GeneratedPayslips
+      - /home/ubuntu/ems-storage/GeneratedLetters:/app/GeneratedLetters
 
-      - backend_uploads:/app/wwwroot/uploads
+      - /home/ubuntu/ems-storage/GeneratedPayslips:/app/GeneratedPayslips
 
-      - ./Backend/Templates:/app/Templates
+      - /home/ubuntu/ems-storage/wwwroot/GeneratedPayslips:/app/wwwroot/GeneratedPayslips
+ 
+      - /home/ubuntu/ems-storage/wwwroot/uploads:/app/wwwroot/uploads
+ 
+      # Agreements
+
+      - /home/ubuntu/ems-storage/wwwroot/Agreements:/app/wwwroot/Agreements
+
+      - /home/ubuntu/ems-storage/wwwroot/SignedAgreements:/app/wwwroot/SignedAgreements
+
+      - /home/ubuntu/ems-storage/wwwroot/Signatures:/app/wwwroot/Signatures
  
   frontend:
-
+ 
     build:
 
       context: ./Frontend/EMS
@@ -52,30 +66,17 @@ services:
 
       args:
 
-        # Browser code should use the public HRMS domain for API calls.
-
         VITE_API_ORIGIN: ${VITE_API_ORIGIN:-https://www.test.hrms.pirnav.com}
-
+ 
     image: ems-pirnav-frontend:${IMAGE_TAG:-latest}
-
+ 
     restart: unless-stopped
-
+ 
     depends_on:
 
       - backend
-
+ 
     ports:
 
       - "${FRONTEND_PORT:-3000}:8080"
- 
-volumes:
-
-  backend_generated_letters:
-
-  backend_generated_payslips:
-
-  backend_wwwroot_generated_payslips:
-
-  backend_uploads:
-
  

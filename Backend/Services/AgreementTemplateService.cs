@@ -1,18 +1,19 @@
-﻿using EmployeeManagementSystem.Interfaces;
-using EmployeeManagementSystem.Models;
-
-using System.Diagnostics;
-
-using DocumentFormat.OpenXml;
+﻿using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
-
+using EmployeeManagementSystem.Interfaces;
+using EmployeeManagementSystem.Models;
 using iText.IO.Image;
 using iText.Kernel.Pdf;
-
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Threading.Tasks;
+using static System.Net.Mime.MediaTypeNames;
 using IOPath = System.IO.Path;
-using PdfRectangle = iText.Kernel.Geom.Rectangle;
 using PdfImage = iText.Layout.Element.Image;
+using PdfRectangle = iText.Kernel.Geom.Rectangle;
 
 namespace EmployeeManagementSystem.Services
 {
@@ -481,7 +482,10 @@ namespace EmployeeManagementSystem.Services
                     "Output folder not found.");
 
             var libreOfficePath =
-                @"C:\Program Files\LibreOffice\program\soffice.exe";
+     Environment.GetEnvironmentVariable("LIBREOFFICE_PATH")
+     ?? (OperatingSystem.IsWindows()
+         ? @"C:\Program Files\LibreOffice\program\soffice.exe"
+         : "/usr/bin/soffice");
 
             if (!File.Exists(libreOfficePath))
             {
